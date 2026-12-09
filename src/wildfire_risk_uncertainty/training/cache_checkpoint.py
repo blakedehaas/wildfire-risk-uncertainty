@@ -6,7 +6,6 @@ from typing import TYPE_CHECKING
 
 import torch
 
-from wildfire_risk_uncertainty.hpo.records import read_json, write_json
 from wildfire_risk_uncertainty.training.cache import HpoCache, sha256
 from wildfire_risk_uncertainty.training.checkpoint import (
     load_checkpoint,
@@ -16,6 +15,7 @@ from wildfire_risk_uncertainty.training.preprocessing import (
     PreprocessingState,
     stable_json_bytes,
 )
+from wildfire_risk_uncertainty.training.records import read_json, write_json
 from wildfire_risk_uncertainty.training.trainer import DATA_ORDER_VERSION
 
 if TYPE_CHECKING:

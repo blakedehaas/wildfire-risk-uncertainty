@@ -18,8 +18,6 @@ dependencies = [
     "tqdm>=4.67,<5",
     "torch==2.13.0",
     "optuna==5.0.0",
-    "wandb==0.30.0",
-    "shap>=0.49,<1",
 ]
 
 [tool.uv.sources]
@@ -41,18 +39,15 @@ dev = [
 ]
 
 [project.scripts]
-wildfire-eda = "wildfire_risk_uncertainty.eda.cli:main"
 wildfire-create-dataset = "wildfire_risk_uncertainty.dataset.create_dataset:main"
-wildfire-validate-pilot = "wildfire_risk_uncertainty.dataset.validate_pilot:main"
+wildfire-validate-dataset = "wildfire_risk_uncertainty.dataset.validate_full:main"
 wildfire-spatial-dependence = "wildfire_risk_uncertainty.spatial_validation.cli:main"
 wildfire-spatial-folds = "wildfire_risk_uncertainty.spatial_validation.outer_cli:main"
 wildfire-validate-folds = "wildfire_risk_uncertainty.spatial_validation.validate_folds:main"
 wildfire-reproduce-folds = "wildfire_risk_uncertainty.spatial_validation.reproduce_folds:main"
-wildfire-reproduce-fold-reports = "wildfire_risk_uncertainty.spatial_validation.reproduce_reports:main"
-wildfire-training-benchmark = "wildfire_risk_uncertainty.benchmark.cli:main"
-wildfire-train-validate = "wildfire_risk_uncertainty.training.cli:main"
-wildfire-hpo = "wildfire_risk_uncertainty.hpo.cli:main"
 wildfire-inner-folds = "wildfire_risk_uncertainty.spatial_validation.inner_cli:main"
-wildfire-training-cache = "wildfire_risk_uncertainty.training.cache_cli:main"
-wildfire-phase8 = "wildfire_risk_uncertainty.training.phase8:main"
 wildfire-validate-inner-folds = "wildfire_risk_uncertainty.spatial_validation.validate_inner_folds:main"
+wildfire-train-ensembles = "wildfire_risk_uncertainty.training.train_ensembles:main"
+wildfire-evaluate-ensembles = "wildfire_risk_uncertainty.training.evaluate_ensembles:main"
+wildfire-evaluate-bp-uncertainty = "wildfire_risk_uncertainty.analysis.evaluate_bp_uncertainty:main"
+wildfire-evaluate-flp-uncertainty = "wildfire_risk_uncertainty.analysis.evaluate_flp_uncertainty:main"

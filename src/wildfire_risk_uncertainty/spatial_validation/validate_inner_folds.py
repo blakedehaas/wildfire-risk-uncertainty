@@ -39,17 +39,17 @@ def validate(repo: Path) -> dict:
     _canonical_files, source = canonical_contract(repo)
     tiles = aligned_tiles(repo / "artifacts/dataset/canonical/partitions",
                           repo / "artifacts/spatial_validation/05b/partitions")
-    outer_counts = outer_train_counts(repo / "reports/spatial_validation/05b/tables/fold_summary.csv")
+    outer_counts = outer_train_counts(repo / "artifacts/reports/spatial_validation/05b/tables/fold_summary.csv")
     artifact = repo / "artifacts/spatial_validation/06c"
-    report = repo / "reports/spatial_validation/06c"
+    report = repo / "artifacts/reports/spatial_validation/06c"
     manifest = json.loads((report / "manifest.json").read_text())
     if manifest != json.loads((artifact / "manifest.json").read_text()):
         raise ValueError("Report/artifact manifests differ")
     if manifest["row_count"] != EXPECTED_ROWS or manifest["partition_count"] != 3060:
         raise ValueError("06C manifest support incorrect")
-    if manifest["canonical_manifest_sha256"] != digest(repo / "reports/dataset/canonical/manifest.json"):
+    if manifest["canonical_manifest_sha256"] != digest(repo / "artifacts/reports/dataset/canonical/manifest.json"):
         raise ValueError("Canonical provenance changed")
-    if manifest["outer_5b_manifest_sha256"] != digest(repo / "reports/spatial_validation/05b/manifest.json"):
+    if manifest["outer_5b_manifest_sha256"] != digest(repo / "artifacts/reports/spatial_validation/05b/manifest.json"):
         raise ValueError("5B provenance changed")
     centers = {j: np.asarray(manifest["centroids_xy_5070_m_by_study"][str(j)])
                for j in range(1, N_FOLDS + 1)}

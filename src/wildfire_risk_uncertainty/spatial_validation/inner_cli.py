@@ -115,15 +115,15 @@ def run(repo: Path) -> None:
         raise ValueError("Run with PYTHONHASHSEED=42")
     start = time.monotonic()
     canonical_files, canonical_manifest = canonical_contract(repo)
-    outer_manifest_path = repo / "reports/spatial_validation/05b/manifest.json"
+    outer_manifest_path = repo / "artifacts/reports/spatial_validation/05b/manifest.json"
     outer_manifest = json.loads(outer_manifest_path.read_text())
     if outer_manifest["row_count"] != EXPECTED_ROWS or outer_manifest["partition_count"] != len(canonical_files):
         raise ValueError("Frozen outer manifest does not match canonical support")
-    outer_counts = outer_train_counts(repo / "reports/spatial_validation/05b/tables/fold_summary.csv")
+    outer_counts = outer_train_counts(repo / "artifacts/reports/spatial_validation/05b/tables/fold_summary.csv")
     tiles = aligned_tiles(repo / "artifacts/dataset/canonical/partitions",
                           repo / "artifacts/spatial_validation/05b/partitions")
     expected_outer_hashes = {r["partition"]: r["sha256"] for r in outer_manifest["partition_hashes"]}
-    report = repo / "reports/spatial_validation/06c"
+    report = repo / "artifacts/reports/spatial_validation/06c"
     artifact = repo / "artifacts/spatial_validation/06c"
     (report / "tables").mkdir(parents=True, exist_ok=True)
     (report / "figures").mkdir(parents=True, exist_ok=True)
@@ -231,7 +231,7 @@ def run(repo: Path) -> None:
         write_csv(report / "tables" / name, rows, list(rows[0]))
     manifest = {
         "base_commit": subprocess.run(["git", "rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip(),
-        "canonical_manifest_sha256": digest(repo / "reports/dataset/canonical/manifest.json"),
+        "canonical_manifest_sha256": digest(repo / "artifacts/reports/dataset/canonical/manifest.json"),
         "outer_5b_manifest_sha256": digest(outer_manifest_path),
         "outer_5b_source_commit": outer_manifest["source_commit"],
         "seed": SEED, "pythonhashseed": os.environ["PYTHONHASHSEED"],

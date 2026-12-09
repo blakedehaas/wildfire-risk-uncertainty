@@ -35,14 +35,14 @@ def validate(repo: Path) -> list[dict]:
     """Reconstruct support from canonical files and geometry from persisted folds."""
     files, source = canonical_contract(repo)
     radius = accepted_bp_radius(repo)
-    report = repo / "reports/spatial_validation/05b"
+    report = repo / "artifacts/reports/spatial_validation/05b"
     manifest = json.loads((report / "manifest.json").read_text())
     centroids = np.asarray(manifest["centroids_xy_5070_m"], dtype=np.float64)
     if manifest["radius_m"] != radius or centroids.shape != (5, 2):
         raise ValueError("Manifest radius or centroids invalid")
     with (report / "tables/artifact_hashes.csv").open(newline="") as handle:
         artifact_hashes = {r["partition"]: r["sha256"] for r in csv.DictReader(handle)}
-    with (repo / "reports/dataset/canonical/partition_hashes.csv").open(newline="") as handle:
+    with (repo / "artifacts/reports/dataset/canonical/partition_hashes.csv").open(newline="") as handle:
         source_hashes = {r["partition"]: r["sha256"] for r in csv.DictReader(handle)}
     if len(artifact_hashes) != len(files) or len(source_hashes) != len(files):
         raise ValueError("Partition hash manifest incomplete")

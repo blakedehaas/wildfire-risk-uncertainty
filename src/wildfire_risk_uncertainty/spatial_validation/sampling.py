@@ -23,7 +23,7 @@ def validate_contract(repo: Path) -> list[Path]:
         if not condition:
             raise ValueError(f"Canonical contract mismatch: {message}")
 
-    report = repo / "reports/dataset/canonical"
+    report = repo / "artifacts/reports/dataset/canonical"
     manifest = json.loads((report / "manifest.json").read_text())
     validation = json.loads((report / "validation_summary.json").read_text())
     schema = json.loads((report / "schema.json").read_text())

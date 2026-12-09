@@ -26,8 +26,8 @@ from matplotlib.lines import Line2D
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(__file__).resolve().parent
 PHASE9 = ROOT / "artifacts/evaluation/phase9/phase9-20261104-v1"
-BP_CSV = ROOT / "reports/uncertainty/10a/rejection_performance.csv"
-FLP_CSV = ROOT / "reports/uncertainty/12/rejection_performance.csv"
+BP_CSV = OUT / "bp_rejection_performance.csv"
+FLP_CSV = OUT / "flp_rejection_performance.csv"
 EXTRA_CSV = OUT / "uncertainty_reliability_additional.csv"
 FRACTIONS = (0.0, 0.1, 0.2, 0.3, 0.4, 0.5)
 EXISTING = (0.0, 0.1, 0.2, 0.5)
@@ -80,11 +80,11 @@ def original_rows():
 def tracked_support():
     """Read support counts from tracked Phase 10A and Phase 12 tables."""
     result = {}
-    with (ROOT / "reports/uncertainty/10a/associations.csv").open(newline="") as stream:
+    with (OUT / "bp_support.csv").open(newline="") as stream:
         for record in csv.DictReader(stream):
             if record["study"].isdigit():
                 result[("bp", int(record["study"]))] = int(record["n"])
-    with (ROOT / "reports/uncertainty/12/study_summary.csv").open(newline="") as stream:
+    with (OUT / "flp_support.csv").open(newline="") as stream:
         for record in csv.DictReader(stream):
             result[("flp", int(record["study"]))] = int(record["flp_valid_n"])
     if len(result) != 10:
@@ -102,7 +102,7 @@ def sha256(path):
 
 def flp_arrays(study):
     """Reuse Phase 12's valid-mask and score definitions, one study at a time."""
-    from wildfire_risk_uncertainty.analysis.phase12 import (
+    from wildfire_risk_uncertainty.analysis.evaluate_flp_uncertainty import (
         categorical_entropy,
         columns,
         disagreement,
@@ -167,12 +167,12 @@ def flp_arrays(study):
 
 def compute_missing(existing):
     """Compute 30% and 40% using each evaluation's original ranking rules."""
-    from wildfire_risk_uncertainty.analysis.phase10a import (
+    from wildfire_risk_uncertainty.analysis.evaluate_bp_uncertainty import (
         exact_tail_mask,
         load_study,
         rejection_metrics,
     )
-    from wildfire_risk_uncertainty.analysis.phase12 import (
+    from wildfire_risk_uncertainty.analysis.evaluate_flp_uncertainty import (
         high_error_mask,
         stable_descending,
     )
@@ -311,7 +311,7 @@ def plot(rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--compute-missing", action="store_true",
-                        help="Compute only 30% and 40% from frozen full-support exports")
+                        help="Compute only 30 and 40 percent from frozen full-support exports")
     args = parser.parse_args()
     existing = original_rows()
     if args.compute_missing:

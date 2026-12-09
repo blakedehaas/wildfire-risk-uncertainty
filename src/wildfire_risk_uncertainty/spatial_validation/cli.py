@@ -38,7 +38,7 @@ from .variogram import (
     fit_target,
 )
 
-REPORT = Path("reports/spatial_dependence/05a")
+REPORT = Path("artifacts/reports/spatial_dependence/05a")
 POPULATION_FOR = {"bp": "bp", **{f"flp{i}": "conditional" for i in range(1, 7)},
                   "conditional_flep8": "conditional", "unconditional_flep8": "unconditional"}
 FROZEN_SAMPLE_HASHES = {

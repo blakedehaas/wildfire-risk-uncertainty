@@ -39,8 +39,8 @@ def sha256(path: Path) -> str:
 
 def source_hashes(root: Path) -> dict[str, str]:
     return {key: sha256(root / name) for key, name in {
-        "canonical": "reports/dataset/canonical/manifest.json",
-        "schema": "reports/dataset/canonical/schema.json",
+        "canonical": "artifacts/reports/dataset/canonical/manifest.json",
+        "schema": "artifacts/reports/dataset/canonical/schema.json",
         "outer_5b": "artifacts/spatial_validation/05b/manifest.json",
         "inner_6c": "artifacts/spatial_validation/06c/manifest.json",
     }.items()}
@@ -99,7 +99,7 @@ def build(root: Path, target: Path) -> dict:
         raise FileExistsError(f"Incomplete prior build requires inspection: {temporary}")
     temporary.mkdir(parents=True)
     started = time.perf_counter()
-    inputs = model_inputs(root / "reports/dataset/canonical/schema.json")
+    inputs = model_inputs(root / "artifacts/reports/dataset/canonical/schema.json")
     canonical = root / "artifacts/dataset/canonical/partitions"
     outer = root / "artifacts/spatial_validation/05b/partitions"
     inner = root / "artifacts/spatial_validation/06c/partitions"
@@ -152,7 +152,7 @@ def build(root: Path, target: Path) -> dict:
         names.append(name)
     if offset != ROWS or len(names) != PARTITIONS or len(set(names)) != PARTITIONS:
         raise ValueError("Cache row or partition count differs from canonical provenance")
-    with (root / "reports/spatial_validation/05b/tables/fold_summary.csv").open(newline="") as handle:
+    with (root / "artifacts/reports/spatial_validation/05b/tables/fold_summary.csv").open(newline="") as handle:
         summary = list(csv.DictReader(handle))
     if sorted(int(row["fold"]) for row in summary) != [1, 2, 3, 4, 5]:
         raise ValueError("Frozen 5B report does not contain five outer folds")
@@ -186,7 +186,7 @@ class HpoCache:
         self.manifest = json.loads((path / "manifest.json").read_text())
         if self.manifest["version"] != CACHE_VERSION or self.manifest["source_hashes"] != source_hashes(root):
             raise ValueError("Cache version/source provenance mismatch")
-        inputs = model_inputs(root / "reports/dataset/canonical/schema.json")
+        inputs = model_inputs(root / "artifacts/reports/dataset/canonical/schema.json")
         if self.manifest["inputs"] != list(inputs):
             raise ValueError("Cache feature order mismatch")
         if check_files:

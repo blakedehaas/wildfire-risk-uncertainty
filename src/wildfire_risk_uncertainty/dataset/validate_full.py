@@ -19,8 +19,12 @@ import pyarrow.parquet as pq
 import rasterio
 from rasterio.windows import Window
 
-from wildfire_risk_uncertainty.dataset.create_dataset import CATEGORICAL, INTENSIVE
-from wildfire_risk_uncertainty.eda.dillon import DILLON_DIR, FILENAMES
+from wildfire_risk_uncertainty.dataset.create_dataset import (
+    CATEGORICAL,
+    DILLON_DIR,
+    FILENAMES,
+    INTENSIVE,
+)
 
 WIDTH = 17_372
 HEIGHT = 11_283
@@ -236,19 +240,6 @@ def validate(root: Path, output: Path, run_reports: Path, pilot_output: Path,
     for key, expected in EXPECTED.items():
         if counts[key] != expected:
             raise AssertionError(f'{key}: {counts[key]} != {expected}')
-    checkpoint_3d = {record['category']: int(record['count']) for record in _scan_csv(
-        root / 'reports/eda/raw/decision_resolution/target_support_accounting.csv')}
-    source_mapping = {
-        'rows': 'bp_valid_canonical', 'bp_zero': 'bp_valid_zero',
-        'bp_positive': 'bp_valid_positive', 'flps_present': 'bp_valid_all_flps_valid',
-        'flp_target_valid': 'strict_flp_valid',
-        'flp_missing_invalid': 'bp_positive_missing_invalid_flps',
-        'flp_present_non_normalized': 'bp_positive_present_non_normalized',
-        'flp_not_applicable_bp_zero': 'bp_valid_zero',
-    }
-    for key, category in source_mapping.items():
-        if counts[key] != checkpoint_3d[category]:
-            raise AssertionError(f'Checkpoint 3D mismatch: {key}')
     if sum(int(row['rows']) for row in _scan_csv(run_reports / 'pilot_summary.csv')) != counts['rows']:
         raise AssertionError('Constructor per-tile row totals disagree')
     topology = Counter()
@@ -393,8 +384,8 @@ def main() -> None:
     parser.add_argument('--output', type=Path, default=Path('artifacts/dataset/canonical/partitions'))
     parser.add_argument('--run-reports', type=Path, default=Path('artifacts/dataset/canonical/run_reports'))
     parser.add_argument('--pilot-output', type=Path, default=Path('artifacts/dataset/pilot'))
-    parser.add_argument('--pilot-manifest', type=Path, default=Path('reports/dataset/pilot/manifest.json'))
-    parser.add_argument('--reports', type=Path, default=Path('reports/dataset/canonical'))
+    parser.add_argument('--pilot-manifest', type=Path, default=Path('artifacts/reports/dataset/pilot/manifest.json'))
+    parser.add_argument('--reports', type=Path, default=Path('artifacts/reports/dataset/canonical'))
     args = parser.parse_args()
     summary, hashes = validate(args.root, args.output, args.run_reports,
                                args.pilot_output, args.pilot_manifest)

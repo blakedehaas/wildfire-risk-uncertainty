@@ -28,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(__file__).resolve().parent
 FOLDS = ROOT / "artifacts/spatial_validation/05b/partitions"
 MANIFEST = ROOT / "artifacts/spatial_validation/05b/manifest.json"
-SUMMARY = ROOT / "reports/spatial_validation/05b/tables/fold_summary.csv"
+SUMMARY = OUT / "geographic_fold_summary.csv"
 ORIGINAL_GRID = (ROOT / "artifacts/analysis/phase10_lab_presentation_20261104"
                  / "data/national_4p32km.npz")
 

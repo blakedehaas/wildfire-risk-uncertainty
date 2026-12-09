@@ -1,7 +1,6 @@
 """Focused checks of frozen training math and benchmark isolation."""
 
 import csv
-import json
 
 import numpy as np
 import pyarrow as pa
@@ -9,14 +8,9 @@ import pyarrow.parquet as pq
 import pytest
 import torch
 
-from wildfire_risk_uncertainty.benchmark.training_throughput import (
-    cost_tables,
-    packed_batches,
-    write_json,
-)
 from wildfire_risk_uncertainty.training.data import (
     median_train_fold,
-    model_inputs,
+    packed_batches,
     training_batches,
 )
 from wildfire_risk_uncertainty.training.losses import (
@@ -120,39 +114,3 @@ def test_training_reader_returns_no_outer_test_rows(tmp_path):
     assert bp.tolist() == pytest.approx([0.1, 0.3])
     packed = list(packed_batches(iter(parts), 2))
     assert len(packed) == 1 and packed[0][0].shape == (2, 1)
-
-
-def test_schema_inputs_are_exact_33():
-    from pathlib import Path
-
-    root = Path(__file__).resolve().parents[2]
-    inputs = model_inputs(root / "reports/dataset/canonical/schema.json")
-    assert len(inputs) == 33 and len(set(inputs)) == 33
-    schema = json.loads((root / "reports/dataset/canonical/schema.json").read_text())
-    roles = {column["name"]: column["role"] for column in schema["columns"]}
-    assert sum(roles[name] == "predictor" for name in inputs) == 25
-    assert sum(roles[name] == "diagnostic" for name in inputs) == 8
-    assert "x_5070" not in inputs and "flp_target_valid" not in inputs
-
-
-def test_benchmark_configuration_serializes_stably(tmp_path):
-    first = tmp_path / "first.json"
-    second = tmp_path / "second.json"
-    write_json(first, {"seed": 42, "batch_sizes": [1024, 2048], "precision": "BF16"})
-    write_json(second, {"precision": "BF16", "batch_sizes": [1024, 2048], "seed": 42})
-    assert first.read_bytes() == second.read_bytes()
-
-
-def test_nested_hpo_costs_include_five_independent_outer_studies():
-    budgets, scaling = cost_tables(80_000_000, training_rate=4_000_000, validation_rate=5_000_000)
-    for scenario in ("no_pruning", "idealized_ASHA_rf4"):
-        one = next(r for r in budgets if r["scenario"] == scenario
-                   and r.get("scope") == "per_outer_study" and r["trials_per_outer_study"] == 30)
-        five = next(r for r in budgets if r["scenario"] == scenario
-                    and r.get("scope") == "complete_nested_hpo" and r["trials_per_outer_study"] == 30)
-        assert five["gpu_seconds"] == pytest.approx(5 * one["gpu_seconds"])
-        assert five["total_planned_trials"] == 150
-        eight_gpu = next(r for r in scaling if r["scenario"] == scenario
-                         and r["scope"] == "complete_nested_hpo"
-                         and r["trials_per_outer_study"] == 30 and r["gpus"] == 8)
-        assert eight_gpu["whole_study_schedule_wall_hours"] == pytest.approx(one["gpu_hours"])

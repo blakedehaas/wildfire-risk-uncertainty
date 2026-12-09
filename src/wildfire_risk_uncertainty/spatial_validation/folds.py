@@ -21,7 +21,7 @@ ACCEPTED_BP_KM = 211.15099027309995
 
 def accepted_bp_radius(repo: Path) -> float:
     """Read the exact accepted 5A BP range; reject unresolved or altered findings."""
-    report = repo / "reports/spatial_dependence/05a"
+    report = repo / "artifacts/reports/spatial_dependence/05a"
     with (report / "tables/variogram_selected_ranges.csv").open(newline="") as handle:
         bp = [r for r in csv.DictReader(handle) if r["target"] == "bp"]
     metadata = json.loads((report / "run_metadata.json").read_text())
@@ -35,8 +35,8 @@ def accepted_bp_radius(repo: Path) -> float:
 
 
 def canonical_contract(repo: Path) -> tuple[list[Path], dict]:
-    manifest = json.loads((repo / "reports/dataset/canonical/manifest.json").read_text())
-    validation = json.loads((repo / "reports/dataset/canonical/validation_summary.json").read_text())
+    manifest = json.loads((repo / "artifacts/reports/dataset/canonical/manifest.json").read_text())
+    validation = json.loads((repo / "artifacts/reports/dataset/canonical/validation_summary.json").read_text())
     grid = manifest["grid"]
     if (manifest["canonical_rows"] != EXPECTED_ROWS or validation["target_counts"]["rows"] != EXPECTED_ROWS
             or manifest["crs"] != "EPSG:5070" or grid["width"] != EXPECTED_GRID["width"]

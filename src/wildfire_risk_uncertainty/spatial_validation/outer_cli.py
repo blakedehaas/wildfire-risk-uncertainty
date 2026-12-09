@@ -175,7 +175,7 @@ def write_readme(report: Path, manifest: dict, fold_rows: list[dict], distance_r
         "",
         "The large row-level artifact is in the ignored `artifacts/spatial_validation/05b/partitions/` directory, aligned to the 3,060 canonical tiles. It stores cell ID, one outer fold, one OOF nearest-training distance, and five training-eligibility flags; no target or predictor is duplicated.",
         "",
-        "Rebuild with `PYTHONHASHSEED=42 uv run wildfire-spatial-folds`, validate with `PYTHONHASHSEED=42 uv run wildfire-validate-folds`, and verify deterministic centroids and assignments with `PYTHONHASHSEED=42 uv run wildfire-reproduce-folds`. See [the method](../../../docs/methodology/checkpoint_05b_outer_spatial_cv.md), [the original prompt](../../../prompts/checkpoints/05b_construct_outer_spatial_cv.md), [the uniform-sampling HITL amendment](../../../prompts/checkpoints/05b_uniform_sampling_hitl.md), and [the corrected-geometry HITL decision](../../../prompts/checkpoints/05b_accept_corrected_geometry_hitl.md). The [pre-HITL comparison](correction_comparison.md) records only superseded implementation provenance.",
+        "Rebuild with `PYTHONHASHSEED=42 uv run wildfire-spatial-folds` and validate with `uv run wildfire-validate-folds`. The frozen centroid and sample-hash reference is in `data/spatial_fold_reference.json`.",
         "",
         "MiniBatchKMeans on an exact uniform-without-replacement coordinate sample approximates ordinary full-batch coordinate k-means for scale. Every row is nevertheless assigned to its nearest fitted centroid. The native-grid distance transform is exact for Euclidean cell-center geometry; projected distance is not terrain-path or geodesic distance. Folds were not rebalanced using targets or predictors.",
         "",
@@ -189,21 +189,21 @@ def run(repo: Path) -> None:
     started = time.monotonic()
     radius = accepted_bp_radius(repo)
     files, source = canonical_contract(repo)
-    report = repo / "reports/spatial_validation/05b"
+    report = repo / "artifacts/reports/spatial_validation/05b"
     artifact = repo / "artifacts/spatial_validation/05b"
     report.mkdir(parents=True, exist_ok=True)
     artifact.mkdir(parents=True, exist_ok=True)
     source_hashes = {p.name: digest(p) for p in files}
-    with (repo / "reports/dataset/canonical/partition_hashes.csv").open(newline="") as handle:
+    with (repo / "artifacts/reports/dataset/canonical/partition_hashes.csv").open(newline="") as handle:
         expected_hashes = {r["partition"]: r["sha256"] for r in csv.DictReader(handle)}
     if source_hashes != expected_hashes:
-        raise ValueError("Canonical source hashes differ from committed report")
+        raise ValueError("Canonical source hashes differ from generated manifest")
     clustering_start = time.monotonic()
     sample_path = artifact / "fitting_sample_cell_ids.parquet"
     centroids, sample_size = fit_centroids(files, sample_ids_path=sample_path)
     sample_ids = pq.read_table(sample_path, columns=["cell_id"])["cell_id"].to_numpy()
     alias_audit = column_alias_audit(sample_ids)
-    approved_preflight = json.loads((report / "correction_comparison.json").read_text())
+    approved_preflight = json.loads((repo / "data/spatial_fold_reference.json").read_text())
     if (not np.array_equal(centroids, np.asarray(approved_preflight["new_centroids_xy_5070_m"]))
             or digest(sample_path) != approved_preflight["corrected_fit_sample_cell_ids_sha256"]):
         raise ValueError("Corrected uniform sample or approved centroids differ from HITL preflight")
@@ -309,15 +309,15 @@ def run(repo: Path) -> None:
         raise ValueError("Geometric validation failed")
     manifest = {"schema": {"cell_id": "int64", "outer_fold": "uint8", "oof_nearest_training_distance_m": "float64", **{f"train_eligible_fold_{j}": "bool" for j in range(1, 6)}},
                 "row_count": EXPECTED_ROWS, "partition_count": len(artifact_rows), "partition_hashes": artifact_rows,
-                "partition_hashes_csv": "reports/spatial_validation/05b/tables/artifact_hashes.csv",
+                "partition_hashes_csv": "artifacts/reports/spatial_validation/05b/tables/artifact_hashes.csv",
                 "seed": SEED, "pythonhashseed": os.environ["PYTHONHASHSEED"], "radius_m": radius,
                 "centroids_xy_5070_m": centroids.tolist(), "fold_label_convention": "ascending x_5070 then y_5070 centroid; 1-based",
                 "fit_sample_rule": "random.Random(42).sample(range(canonical_row_count), 1097262) draws exact uniform row positions without replacement in sorted tile and row order; selected coordinates are streamed, then permuted with NumPy seed 42",
                 "fit_sample_rows": sample_size, "clustering": "scikit-learn MiniBatchKMeans, Euclidean x_5070/y_5070 only; nearest fitted centroid for all rows",
                 "fit_sample_cell_ids_path": "artifacts/spatial_validation/05b/fitting_sample_cell_ids.parquet",
                 "fit_sample_cell_ids_sha256": digest(sample_path), "fit_sample_column_alias_audit": alias_audit,
-                "source_commit": "db0364f654cff53850984ea2a7760b8734828bcc", "source_manifest_sha256": digest(repo / "reports/dataset/canonical/manifest.json"),
-                "source_5a_selected_ranges_sha256": digest(repo / "reports/spatial_dependence/05a/tables/variogram_selected_ranges.csv"),
+                "source_commit": "db0364f654cff53850984ea2a7760b8734828bcc", "source_manifest_sha256": digest(repo / "artifacts/reports/dataset/canonical/manifest.json"),
+                "source_5a_selected_ranges_sha256": digest(repo / "artifacts/reports/spatial_dependence/05a/tables/variogram_selected_ranges.csv"),
                 "software": {"python": sys.version.split()[0], "platform": platform.platform(), "numpy": np.__version__, "scipy": scipy.__version__, "sklearn": sklearn.__version__, "pyarrow": pa.__version__},
                 "runtime_seconds": {"clustering_and_assignment": clustering_seconds, "distance_processing_by_fold": geometry_seconds, "total": time.monotonic() - started},
                 "peak_rss_kb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss}

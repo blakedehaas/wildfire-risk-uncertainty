@@ -32,8 +32,9 @@ from rasterio.windows import Window
 from shapely.geometry import box
 from tqdm import tqdm
 
-from wildfire_risk_uncertainty.eda.dillon import DILLON_DIR, FILENAMES
-from wildfire_risk_uncertainty.eda.wui import GDB
+DILLON_DIR = Path("data/interim/dillon_2023/Data/I_FSim_CONUS_LF2020_270m")
+FILENAMES = ("CONUS_BP.tif", *(f"CONUS_FLP{i}.tif" for i in range(1, 7)))
+GDB = Path("data/interim/silvis_wui_2020/CONUS_WUI_block_1990_2020_change_v4_gcs_na83.gdb")
 
 REPRODUCIBILITY_SEED = 42
 GRID_WIDTH = 17_372
@@ -645,10 +646,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=Path('.'))
     parser.add_argument('--output', type=Path, default=Path('artifacts/dataset/pilot'))
-    parser.add_argument('--reports', type=Path, default=Path('reports/dataset/pilot'))
+    parser.add_argument('--reports', type=Path, default=Path('artifacts/reports/dataset/pilot'))
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--pilot', action='store_true')
-    group.add_argument('--full', action='store_true', help='Full grid; do not use before authorization')
+    group.add_argument('--full', action='store_true', help='Construct the full grid')
     parser.add_argument('--tile-size', type=int, default=256)
     parser.add_argument('--seed', type=int, default=REPRODUCIBILITY_SEED)
     parser.add_argument('--no-progress', action='store_true')

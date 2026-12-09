@@ -34,7 +34,7 @@ def check(repo: Path) -> dict:
     if os.environ.get("PYTHONHASHSEED") != "42":
         raise ValueError("Run with PYTHONHASHSEED=42")
     files, _ = canonical_contract(repo)
-    report = repo / "reports/spatial_validation/05b"
+    report = repo / "artifacts/reports/spatial_validation/05b"
     manifest = json.loads((report / "manifest.json").read_text())
     start = time.monotonic()
     sample_path = repo / "artifacts/spatial_validation/05b/fitting_sample_cell_ids.parquet"

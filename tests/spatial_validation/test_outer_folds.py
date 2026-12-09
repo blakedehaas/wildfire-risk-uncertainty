@@ -29,7 +29,7 @@ from wildfire_risk_uncertainty.spatial_validation.validate_folds import REQUIRED
 
 
 def write_bp_report(root: Path, status: str = "RESOLVED") -> None:
-    report = root / "reports/spatial_dependence/05a"
+    report = root / "artifacts/reports/spatial_dependence/05a"
     (report / "tables").mkdir(parents=True, exist_ok=True)
     with (report / "tables/variogram_selected_ranges.csv").open("w", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=["target", "status", "effective_range_m", "effective_range_km"])
