@@ -21,7 +21,7 @@ Size:
 SHA-256:
 b5313ad0ca2deac11b1284472731cc0aedea1bd3f0e92823e0d5356cb6dfff73
 
-MVP geographic scope:
+Study geographic scope:
 CONUS only.
 
 Relevant layers:
@@ -54,8 +54,7 @@ SHA-256:
 Metadata SHA-256:
 2edd4696ab151d267bd41a34e3a031d09b936466229617bbc16c6f55e2c0afd1
 
-EDA temporal scope:
+Source temporal scope:
 Full temporal range represented by the source data, expected to cover 1990-2020.
 
-Planned modeling layer:
-2020, subject to review after EDA.
+Predictor year used in the study: 2020.
