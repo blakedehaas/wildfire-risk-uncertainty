@@ -1,8 +1,6 @@
 # Evaluating Uncertainty Through Ensemble Disagreement in Wildfire Hazard Prediction
 
-Research code for predicting simulated wildfire hazard from Dillon/FSim and SILVIS WUI data, then testing whether disagreement among five model predictions identifies higher-error locations. The study uses five geographic outer folds, a 25-model ensemble, and separate burn probability (BP) and conditional flame-length probability (FLP) evaluations. The completed independent-study report accompanies this repository; no report PDF or public report URL is tracked here.
-
-**Targets are simulated FSim wildfire hazard estimates, not observed wildfire outcomes.**
+**Final Report:** [View PDF](Evaluating_Uncertainty_Through_Ensemble_Disagreement_in_Wildfire_Hazard_Prediction.pdf)
 
 ## Data and setup
 
@@ -49,7 +47,8 @@ uv run wildfire-evaluate-flp-uncertainty
 
 The frozen outer-fold sample and centroid reference is tracked in `data/spatial_fold_reference.json`. The training command reads the original Optuna databases in `artifacts/hpo/` and a prebuilt `artifacts/training/hpo_cache_v1/`. The evaluation and uncertainty commands refer to frozen experiment paths in their source files and require the corresponding 25 checkpoints, canonical and fold partitions, and prediction exports. Those artifacts are not published here. Earlier `dev` commits contain the historical HPO implementation if that provenance needs to be examined. Full dataset construction, HPO, training, and large-scale inference were outside this repository cleanup.
 
-## Published figures
+## 
+figures
 
 The three report figures and PDF copies are in `figures/`:
 
